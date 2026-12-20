@@ -32,7 +32,7 @@ Import resolution is textual:
 - Go uses the `module` line in `go.mod` when that file is in the corpus. Otherwise a unique directory suffix can match.
 - Rust resolves `crate::`, `self::`, `super::`, and the package name from `Cargo.toml`. `std`, `core`, and `alloc` are external.
 
-If several symbols share a name, the graph does not guess. A reference links only when one candidate remains.
+If several symbols share a name, a reference links only when one candidate remains.
 
 ## Graph
 
@@ -101,7 +101,7 @@ KV and R2 expire differently. The KV pointer uses `expirationTtl`: 600 seconds f
 
 ## Worker
 
-`apps/worker` imports the grammar WASM as compiled modules and does not instantiate them for the precomputed sample or a pack-cache hit. `CTXPACK_LIVE_PACK` defaults to `false`, so any other repository gets 403 and the playground says to run locally via CLI. Set it to `true` only together with a Paid `limits.cpu_ms`. The committed config does not set `cpu_ms`. Measured Node CPU time for sindresorhus/ky is in [benchmarks/CPU.md](../benchmarks/CPU.md): grammar init 30.5ms, cold pack 2395.9ms, warm pack 811.7ms. All three exceed the Free plan's 10ms. All three fit in 30000ms. `handle` is the HTTP surface:
+`apps/worker` imports the grammar WASM as compiled modules and does not instantiate them for the precomputed sample or a pack-cache hit. `CTXPACK_LIVE_PACK` defaults to `false`, so any other repository gets 403 and the playground says to run locally via CLI. Set it to `true` only together with a Paid `limits.cpu_ms`. The committed config does not set `cpu_ms`. Measured Node CPU time for sindresorhus/ky is in [benchmarks/CPU.md](../benchmarks/CPU.md): grammar init 30.5ms, cold pack 2395.9ms, warm pack 811.7ms. All three exceed the Free plan's 10ms and fit in 30000ms. `handle` is the HTTP surface:
 
 - `GET /` playground
 - `GET /api/health`
