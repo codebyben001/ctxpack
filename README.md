@@ -2,9 +2,7 @@
 
 ## In the release path
 
-On the [release path](https://codebyben.dev/path), ctxpack has one job: select the backfill context during the research stage. Before it, define names the stages, the checks, and the human gate. After it, triage asks what is unfinished. runcard stops the stale checkpoint, then Baton shows the task waiting on a person. The samples are scripted, and no live model was scored. The combined command is `node catalog/release-path.mjs` in the codebyben.dev repository.
-
-The count is estimate-v1, and the graph is lexical. The hosted demo serves one precomputed ky sample. Every other repository needs the local CLI.
+On the [release path](https://codebyben.dev/path), ctxpack has one job: select the backfill context during the research stage. Before it, define names the stages, the checks, and the human gate. After it, triage asks what is unfinished. runcard stops the stale checkpoint, then Baton shows the task waiting on a person. The samples are scripted, and no live model was scored. The combined command is `node catalog/release-path.mjs` in the codebyben.dev repository. The count is estimate-v1, and the graph is lexical. The hosted demo serves one precomputed ky sample. Every other repository needs the local CLI.
 
 ctxpack packs a codebase into a token budget for a coding agent. It parses the code, ranks the symbols that matter for a task, and spends the budget on those symbols.
 
@@ -102,7 +100,7 @@ The CLI writes the pack to stdout and a one-line summary to stderr. `--format xm
 pnpm exec ctxpack ./src --query "where is the budget enforced" --budget 8k --format json
 ```
 
-The npm package name is `ctxpack`. This repository is not published to npm. `npx ctxpack` works after a publish; until then use `pnpm ctxpack --` from a checkout.
+This repository is not published to npm. The public registry name `ctxpack` belongs to another project, so do not run `npx ctxpack`. Use `pnpm ctxpack --` from a checkout. A later publish would need an available name.
 
 ### Library
 
@@ -184,7 +182,6 @@ Workers Builds publishes main.
 
 ## Roadmap
 
-- Publish `ctxpack` to npm so `npx ctxpack` works outside a checkout.
 - More grammars. Java, Ruby, and C# are the next ones worth the WASM size.
 - An embedding provider behind the existing `Embedder` interface, still optional.
 - A watch mode that reuses the parse cache as files change.
