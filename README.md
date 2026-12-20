@@ -2,13 +2,13 @@
 
 ## In the release path
 
-This tool has one job on the [release path](https://codebyben.dev/path): Select the backfill context. Stage: research. Before it: define names the stages, the checks, and the human gate. After it: triage asks what is unfinished. runcard stops the stale checkpoint, then Baton shows the task waiting on a person. The samples are scripted. No live model was scored. The combined command is `node catalog/release-path.mjs` in the codebyben.dev repository.
+On the [release path](https://codebyben.dev/path), ctxpack has one job: select the backfill context during the research stage. Before it, define names the stages, the checks, and the human gate. After it, triage asks what is unfinished. runcard stops the stale checkpoint, then Baton shows the task waiting on a person. The samples are scripted, and no live model was scored. The combined command is `node catalog/release-path.mjs` in the codebyben.dev repository.
 
-The count is estimate-v1. The graph is lexical. The hosted demo serves one precomputed ky sample. Every other repository needs the local CLI.
+The count is estimate-v1, and the graph is lexical. The hosted demo serves one precomputed ky sample. Every other repository needs the local CLI.
 
 ctxpack packs a codebase into a token budget for a coding agent. It parses the code, ranks the symbols that matter for a task, and spends the budget on those symbols.
 
-Full source for the symbols that rank highest. Signatures for the rest. Markdown, XML, or JSON. The same packer runs as a CLI, a library, an MCP tool, and a Cloudflare Worker.
+Symbols that rank highest get full source, and the rest get signatures. Packs are Markdown, XML, or JSON. The same packer runs as a CLI, a library, an MCP tool, and a Cloudflare Worker.
 
 Playground: [ctxpack.codebyben.dev](https://ctxpack.codebyben.dev)
 
@@ -22,7 +22,7 @@ On 2026-12-19 the hosted demo at [ctxpack.codebyben.dev](https://ctxpack.codebyb
 
 Pasting a repository into an agent prompt wastes the window on files the task does not touch, and it is not repeatable. ctxpack makes the selection explicit: a query, a budget, a symbol graph, and a reason on every included symbol. The output is deterministic for the same sources, query, budget, and packer version.
 
-The graph is lexical. It is definitions, imports, and references from tree-sitter, not a typechecker. Ambiguous names are left unlinked. That is weaker than a compiler. A ky pack uses 2395.9ms of CPU cold and 811.7ms warm, measured in [benchmarks/CPU.md](benchmarks/CPU.md), so the hosted demo serves a precomputed sample.
+The graph is lexical: definitions, imports, and references from tree-sitter, not a typechecker. Ambiguous names are left unlinked. That is weaker than a compiler. A ky pack uses 2395.9ms of CPU cold and 811.7ms warm, measured in [benchmarks/CPU.md](benchmarks/CPU.md), so the hosted demo serves a precomputed sample.
 
 ## Architecture
 
