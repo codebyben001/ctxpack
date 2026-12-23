@@ -1,12 +1,20 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { readdir, readFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
-import { estimateTokens, packSources } from "@ctxpack/core";
+import { estimateTokens, packSources, type SourceFile } from "@ctxpack/core";
 import { handle, type HandlerDeps, type WorkerBindings } from "../src/handler.js";
 import { playgroundHtml } from "../src/page.js";
+import { LIVE_PACK_OFF, sampleOutput } from "../src/sample.js";
 import { ensureGrammars } from "../../../packages/core/test/grammars.ts";
 
+const samplePath = join(dirname(fileURLToPath(import.meta.url)), "../src/sample-pack.json");
+
 describe("worker API", () => {
-  it("serves the playground with the brand footer and no innerHTML", async () => {
+  it("serves the public sample page without editable pack inputs", async () => {
     const response = await handle(
       new Request("https://ctxpack.codebyben.dev/"),
       memoryEnv(),
@@ -20,8 +28,24 @@ describe("worker API", () => {
     expect(html).toContain("#7C5CFF");
     expect(html).toContain("textContent");
     expect(html).not.toContain("innerHTML");
-    expect(html).toContain("run locally via CLI");
+    expect(html).toContain("View example");
+    expect(html).toContain("https://github.com/sindresorhus/ky");
+    expect(html).toContain("add retry to the http client");
+    expect(html).toContain("markdown");
+    expect(html).toContain("8k");
+    expect(html).toContain(
+      "Find the changed code, callers and tests for this task. List what you left out.",
+    );
+    expect(html).toContain("https://codebyben.dev/plugin");
+    expect(html).toContain("The model selects evidence");
+    expect(html).toContain("estimate-v1");
+    expect(html).not.toContain("<input");
+    expect(html).not.toContain("<textarea");
+    expect(html).not.toContain("run locally via CLI");
+    expect(html).not.toContain("pnpm exec ctxpack");
     expect(playgroundHtml()).toBe(html);
+    expect(playgroundHtml(true)).toContain('name="repo"');
+    expect(playgroundHtml(true)).toContain("Live packing is on");
   });
 
   it("rejects non-GitHub URLs and redirect targets before reading an archive", async () => {
@@ -134,6 +158,15 @@ describe("worker API", () => {
       packs += 1;
       throw new Error("pack should not run");
     };
+    const before = createHash("sha256").update(readFileSync(samplePath)).digest("hex");
+    const firstSample = sampleOutput();
+    const secondSample = sampleOutput();
+    expect(firstSample.rendered).toBe(secondSample.rendered);
+    expect(firstSample.result.used).toBe(7997);
+    expect(firstSample.result.budget).toBe(8000);
+    expect(firstSample.result.stats.includedFull).toBe(1);
+    expect(firstSample.result.stats.includedSignature).toBe(91);
+    expect(firstSample.result.files).toHaveLength(18);
     const started = process.cpuUsage();
     const response = await handle(
       post({
@@ -156,21 +189,88 @@ describe("worker API", () => {
     };
     expect(body.sample).toBe(true);
     expect(body.cached).toBe(false);
+    expect(body.rendered).toBe(firstSample.rendered);
     expect(body.rendered).toContain("# ctxpack");
+    expect(body.result.used).toBe(7997);
     expect(body.result.used).toBeLessThanOrEqual(body.result.budget);
     expect(body.timing.parseMs).toBe(0);
     expect(inits).toBe(0);
     expect(packs).toBe(0);
     expect(fetches).toBe(0);
     expect(cpuMs).toBeLessThan(10);
+    const again = await handle(
+      post({
+        repo: "https://github.com/sindresorhus/ky",
+        query: "add retry to the http client",
+        budget: "8k",
+        format: "markdown",
+      }),
+      memoryEnv(),
+      deps,
+    );
+    const againBody = (await again.json()) as { rendered: string; result: { used: number } };
+    expect(againBody.rendered).toBe(body.rendered);
+    expect(againBody.result.used).toBe(7997);
+    expect(createHash("sha256").update(readFileSync(samplePath)).digest("hex")).toBe(before);
     const refused = await handle(
       post({ repo: "https://github.com/example/demo", query: "http client", budget: "4k" }),
       memoryEnv(),
       deps,
     );
     expect(refused.status).toBe(403);
-    expect(await refused.text()).toContain("run locally via CLI");
+    const refusedText = await refused.text();
+    expect(refusedText).toContain(LIVE_PACK_OFF);
+    expect(refusedText).not.toContain("run locally via CLI");
     expect(inits).toBe(0);
+    expect(fetches).toBe(0);
+  });
+
+  it("reports fixture health, keeps GET pack at 405, and fetches nothing for a non-sample", async () => {
+    let fetches = 0;
+    const deps = fakeDeps(async () => {
+      fetches += 1;
+      return new Response("no", { status: 500 });
+    });
+    const health = await handle(
+      new Request("https://ctxpack.codebyben.dev/api/health"),
+      memoryEnv(),
+      deps,
+    );
+    expect(health.status).toBe(200);
+    expect(await health.json()).toEqual({ ok: true, livePack: false });
+    const getPack = await handle(
+      new Request("https://ctxpack.codebyben.dev/api/pack"),
+      memoryEnv(),
+      deps,
+    );
+    expect(getPack.status).toBe(405);
+    expect(await getPack.json()).toEqual({
+      error: { code: "INVALID_ARGUMENT", message: "Use POST" },
+    });
+    const refused = await handle(
+      post({
+        repo: "https://github.com/codebyben001/ctxpack",
+        query: "http client",
+        budget: "4k",
+      }),
+      memoryEnv(),
+      deps,
+    );
+    expect(refused.status).toBe(403);
+    expect(fetches).toBe(0);
+  });
+
+  it("keeps backfill and drops unrelated billing in the migration fixture", async () => {
+    await ensureGrammars();
+    const packed = await packSources(await readMigration(), {
+      query: "resume backfill from a stale checkpoint",
+      budget: 500,
+      format: "markdown",
+    });
+    expect(packed.rendered).toContain("backfill");
+    expect(packed.rendered).toContain("isStale");
+    expect(packed.rendered).not.toContain("invoiceTotal");
+    expect(packed.result.used).toBe(475);
   });
 
   it("keeps different subtrees in different cache entries", async () => {
@@ -309,6 +409,25 @@ function memoryEnv(): WorkerBindings {
       },
     },
   };
+}
+
+async function readMigration(): Promise<SourceFile[]> {
+  const root = join(dirname(fileURLToPath(import.meta.url)), "../../../fixtures/migration");
+  const out: SourceFile[] = [];
+  async function walk(dir: string): Promise<void> {
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) await walk(path);
+      else if (entry.name.endsWith(".ts")) {
+        out.push({
+          path: path.slice(root.length + 1).replaceAll("\\", "/"),
+          text: await readFile(path, "utf8"),
+        });
+      }
+    }
+  }
+  await walk(root);
+  return out;
 }
 
 function tar(files: { name: string; body: string }[]): Buffer {
