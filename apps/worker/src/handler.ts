@@ -145,7 +145,9 @@ export async function handle(
         rateHeaders(ipLimit),
       );
     }
-    if (!deps.livePack) return jsonError(403, "UNAVAILABLE", LIVE_PACK_OFF);
+    if (!deps.livePack) {
+      return jsonError(403, "UNAVAILABLE", LIVE_PACK_OFF);
+    }
     const { files, cachedArchive } = await loadSources(env, repo, deps);
     const subpath = normalizeSubpath(repo.subpath);
     const packKey = await sha256Hex(

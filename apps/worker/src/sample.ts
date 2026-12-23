@@ -8,7 +8,7 @@ export const SAMPLE_BUDGET = 8000;
 export const SAMPLE_FORMAT: PackFormat = "markdown";
 
 export const LIVE_PACK_OFF =
-  'Live packing is off on this demo. To pack a repository, run locally via CLI: pnpm exec ctxpack . --query "your task" --budget 32k';
+  "Live packing is off on this demo. This host serves only the precomputed sample.";
 
 export const PACK_CACHE_KEY_VERSION = 2;
 

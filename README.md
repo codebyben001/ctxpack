@@ -1,20 +1,36 @@
 # ctxpack
 
-## In the release path
+## For a new task
 
-On the [release path](https://codebyben.dev/path), ctxpack has one job: select the backfill context during the research stage. Before it, define names the stages, the checks, and the human gate. After it, triage asks what is unfinished. runcard stops the stale checkpoint, then Baton shows the task waiting on a person. The samples are scripted, and no live model was scored. The combined command is `node catalog/release-path.mjs` in the codebyben.dev repository. The count is estimate-v1, and the graph is lexical. The hosted demo serves one precomputed ky sample. Every other repository needs the local CLI.
+The active product is one skill from [codebyben001/codebyben.dev](https://github.com/codebyben001/codebyben.dev). For a new task, use Review or Plan on the verified install page at [https://codebyben.dev/plugin](https://codebyben.dev/plugin). Related local request:
+
+```
+Find the changed code, callers and tests for this task. List what you left out.
+```
+
+The model selects evidence from the authorized workspace. Deterministic token accounting is a separate packer count. The skill never starts this repository, uploads your work here, or requires this checkout. Skills deliver instructions and bundled static resources. They do not install a CLI, provision a Worker or run a checkout.
+
+Public marketplace commands still install v1 until a separately approved release. Do not treat v2 as live. Source for this packer remains at [codebyben001/ctxpack](https://github.com/codebyben001/ctxpack).
+
+The hosted playground at [ctxpack.codebyben.dev](https://ctxpack.codebyben.dev) shows one precomputed ky sample. Use **View example**. It does not take a private repository or a custom query.
+
+Published samples are invented and scripted. No live model was scored. The invented migration stays BLOCK because its checkpoint is stale. A person decides production. Passing checks grant no release authority.
+
+## Historical release path
+
+On the [release path](https://codebyben.dev/path), ctxpack selected the backfill context during the research stage. Before it, define names the stages, the checks, and the human gate. After it, triage asks what is unfinished. runcard stops the stale checkpoint, then Baton shows the task waiting on a person. The combined command is `node catalog/release-path.mjs` in the codebyben.dev repository. The count is estimate-v1, and the graph is lexical.
 
 ctxpack packs a codebase into a token budget for a coding agent. It parses the code, ranks the symbols that matter for a task, and spends the budget on those symbols.
 
-Symbols that rank highest get full source, and the rest get signatures. Packs are Markdown, XML, or JSON. The same packer runs as a CLI, a library, an MCP tool, and a Cloudflare Worker.
+Symbols that rank highest get full source, and the rest get signatures. Packs are Markdown, XML, or JSON. The same packer runs as a CLI, a library, an MCP tool, and a Cloudflare Worker. Those surfaces stay specialist and maintainer sources.
 
-Playground: [ctxpack.codebyben.dev](https://ctxpack.codebyben.dev)
+Keep reachable: [https://codebyben.dev/plugin](https://codebyben.dev/plugin), [https://codebyben.dev/ctxpack](https://codebyben.dev/ctxpack), [https://codebyben.dev/docs/ctxpack](https://codebyben.dev/docs/ctxpack), [https://codebyben.dev/agents/ctxpack](https://codebyben.dev/agents/ctxpack), [https://ctxpack.codebyben.dev](https://ctxpack.codebyben.dev), [https://ctxpack.codebyben.dev/api/health](https://ctxpack.codebyben.dev/api/health), and [https://ctxpack.codebyben.dev/api/pack](https://ctxpack.codebyben.dev/api/pack) (`GET` returns 405).
 
 ## Scope
 
-On 2026-12-19 the hosted demo at [ctxpack.codebyben.dev](https://ctxpack.codebyben.dev) answered `GET /api/health` with `{"ok":true,"livePack":false}`. The playground says `Precomputed sample only. Other repositories: run locally via CLI.` `POST /api/pack` for `sindresorhus/ky`, query `add retry to the http client`, budget `8k`, returned HTTP 200 with `sample: true` and `timing.parseMs` 0. The rendered Markdown matched the committed sample: used 7997 of 8000, 1 full symbol, 91 signatures, 18 files. `POST /api/pack` for `https://github.com/codebyben001/ctxpack` returned HTTP 403 with code `UNAVAILABLE` and the text to run locally via CLI. The host publishes no commit or version endpoint.
+On 2026-12-19 the hosted demo at [ctxpack.codebyben.dev](https://ctxpack.codebyben.dev) answered `GET /api/health` with `{"ok":true,"livePack":false}`. `POST /api/pack` for `sindresorhus/ky`, query `add retry to the http client`, budget `8k`, returned HTTP 200 with `sample: true` and `timing.parseMs` 0. The rendered Markdown matched the committed sample: used 7997 of 8000, 1 full symbol, 91 signatures, 18 files. `POST /api/pack` for `https://github.com/codebyben001/ctxpack` returned HTTP 403 with code `UNAVAILABLE`. The host publishes no commit or version endpoint.
 
-`CTXPACK_LIVE_PACK` is `false` in the committed config, so this tree serves that same sample and answers every other repository with instructions to run locally via CLI. Parsing a repository stays on the CLI, the library, and the MCP server. Live packing on the Worker is a Paid-plan flag, documented under Deploy.
+`CTXPACK_LIVE_PACK` is `false` in the committed config, so this tree serves that same sample and refuses every other repository. The public page shows the ky repository, query, format and budget as text. Parsing a repository stays on the CLI, the library, and the MCP server for maintainers. Live packing on the Worker is a Paid-plan flag, documented under Deploy. An explicitly operated live configuration is separate from the public sample.
 
 ## Why
 
@@ -46,9 +62,9 @@ flowchart LR
 
 Details, ranking weights, and cache keys are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## Quickstart
+## Reproduce the example
 
-Requires Node 22 and pnpm 10.
+Requires Node 22 and pnpm 10. This section reproduces the historical fixture pack. It is not the path for a new private task.
 
 ```bash
 pnpm install
@@ -100,7 +116,9 @@ The CLI writes the pack to stdout and a one-line summary to stderr. `--format xm
 pnpm exec ctxpack ./src --query "where is the budget enforced" --budget 8k --format json
 ```
 
-This repository is not published to npm. The public registry name `ctxpack` belongs to another project, so do not run `npx ctxpack`. Use `pnpm ctxpack --` from a checkout. A later publish would need an available name.
+This repository is not published to npm. The public registry name `ctxpack` belongs to another project, so do not run `npx ctxpack`. Use `pnpm ctxpack --` from a checkout. A later publish would need an available name. Do not advertise an npm or npx package the owner does not own.
+
+## Existing integrations
 
 ### Library
 
@@ -129,7 +147,7 @@ Arguments: `path`, `query`, optional `budget` (`32000` or `32k`), optional `form
 
 ### Playground
 
-With `CTXPACK_LIVE_PACK` left at `false`, `POST /api/pack` returns the precomputed ky sample and does not initialize the parser. Any other repository gets 403 and the text `run locally via CLI`. The response field `timing.parseMs` is the parser wall clock for this request (0 for the sample and for a cache hit). `timing.handlerMs` is the rest of the request.
+With `CTXPACK_LIVE_PACK` left at `false`, the page shows the precomputed ky repository, query, format and budget as text with one **View example** action. That action sends only those canonical sample parameters. `POST /api/pack` returns the precomputed ky sample and does not initialize the parser. Any other repository gets 403. The response field `timing.parseMs` is the parser wall clock for this request (0 for the sample and for a cache hit). `timing.handlerMs` is the rest of the request. `GET /api/pack` returns 405. The sample count is estimate-v1. It is not a token guarantee.
 
 ```bash
 curl -s https://ctxpack.codebyben.dev/api/health
