@@ -10,7 +10,7 @@ Find the changed code, callers and tests for this task. List what you left out.
 
 The model selects evidence from the authorized workspace. Deterministic token accounting is a separate packer count. The skill never starts this repository, uploads your work here, or requires this checkout. Skills deliver instructions and bundled static resources. They do not install a CLI, provision a Worker or run a checkout.
 
-Public marketplace commands still install v1 until a separately approved release. Do not treat v2 as live. Source for this packer remains at [codebyben001/ctxpack](https://github.com/codebyben001/ctxpack).
+New installs use CodeByBen 2.0.0. Start a fresh session and check that one CodeByBen skill is enabled. If you see an older copy, save your edits before disabling it. Source for this packer remains at [codebyben001/ctxpack](https://github.com/codebyben001/ctxpack).
 
 The hosted playground at [ctxpack.codebyben.dev](https://ctxpack.codebyben.dev) shows one precomputed ky sample. Use **View example**. It does not take a private repository or a custom query.
 
