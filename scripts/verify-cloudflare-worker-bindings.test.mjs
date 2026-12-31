@@ -39,7 +39,7 @@ const deployment = {
   strategy: "percentage",
   versions: [{ version_id: versionId, percentage: 100 }],
 };
-const live = () => ({ deployments: [structuredClone(deployment)] });
+const live = () => ({ deployments: [globalThis.structuredClone(deployment)] });
 const activeVersion = () => {
   const bindings = [
     { name: "CTXPACK_META", type: "kv_namespace", namespace_id: namespaceId },

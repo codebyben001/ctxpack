@@ -163,13 +163,13 @@ for (const [stage, calls] of [
 }
 
 test("wrong active binding stops local config generation", (t) => {
-  const version = structuredClone(versionMetadata);
+  const version = globalThis.structuredClone(versionMetadata);
   version.bindings[0].namespace_id = otherId;
   assertFailure(runSetup(t, { version, stale: "cached stale" }), normalCalls.slice(0, 3));
 });
 
 test("unexpected version URL setting stops local config generation", (t) => {
-  const worker = structuredClone(workerMetadata);
+  const worker = globalThis.structuredClone(workerMetadata);
   worker.subdomain.previews_enabled = true;
   assertFailure(runSetup(t, { worker, stale: "cached stale" }), ["worker"]);
 });
@@ -512,7 +512,7 @@ globalThis.fetch = async (url, init) => {
 }
 
 test("reserved service tags never emit a version config", (t) => {
-  const worker = structuredClone(workerMetadata);
+  const worker = globalThis.structuredClone(workerMetadata);
   worker.tags = ["cf:service=ctxpack"];
   assertFailure(runSetup(t, { worker, stale: "cached stale", legacyStale: "legacy stale" }), [
     "worker",
@@ -520,7 +520,7 @@ test("reserved service tags never emit a version config", (t) => {
 });
 
 test("paid CPU metadata never emits a version config", (t) => {
-  const version = structuredClone(versionMetadata);
+  const version = globalThis.structuredClone(versionMetadata);
   version.limits = { cpu_ms: 30000 };
   assertFailure(
     runSetup(t, { version, stale: "cached stale", legacyStale: "legacy stale" }),
