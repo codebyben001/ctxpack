@@ -265,6 +265,30 @@ for (const [label, change] of [
   ["wrong Worker", (source) => source.replace('"name": "ctxpack"', '"name": "other"')],
   ["wrong route", (source) => source.replace("ctxpack.codebyben.dev", "other.example.test")],
   [
+    "missing route",
+    (source) =>
+      source.replace(
+        '"routes": [{ "pattern": "ctxpack.codebyben.dev", "custom_domain": true }]',
+        '"routes": []',
+      ),
+  ],
+  [
+    "additional route",
+    (source) =>
+      source.replace(
+        '"custom_domain": true }]',
+        '"custom_domain": true }, { "pattern": "other.example.test", "custom_domain": true }]',
+      ),
+  ],
+  [
+    "non-custom route",
+    (source) => source.replace('"custom_domain": true', '"custom_domain": false'),
+  ],
+  ["wrong KV binding", (source) => source.replace('"CTXPACK_META"', '"OTHER_META"')],
+  ["wrong R2 binding", (source) => source.replace('"CTXPACK_BLOBS"', '"OTHER_BLOBS"')],
+  ["wrong R2 bucket", (source) => source.replace('"ctxpack-blobs"', '"other-bucket"')],
+  ["missing R2 bucket", (source) => source.replace(', "bucket_name": "ctxpack-blobs"', "")],
+  [
     "live packing enabled",
     (source) => source.replace('"CTXPACK_LIVE_PACK": "false"', '"CTXPACK_LIVE_PACK": "true"'),
   ],

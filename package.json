@@ -18,7 +18,7 @@
     "format:check": "prettier --check .",
     "test": "pnpm test:setup && vitest run",
     "test:coverage": "pnpm test:setup && vitest run --coverage",
-    "test:setup": "node --test scripts/setup-cloudflare.test.mjs",
+    "test:setup": "node --test scripts/setup-cloudflare.test.mjs scripts/verify-cloudflare-worker-bindings.test.mjs",
     "bench": "pnpm build && node --experimental-strip-types benchmarks/run.ts",
     "ctxpack": "node packages/cli/bin/ctxpack.js",
     "setup:cf": "node scripts/setup-cloudflare.mjs",
