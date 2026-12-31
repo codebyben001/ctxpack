@@ -6,13 +6,12 @@
   "scripts": {
     "dev": "wrangler dev",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "deploy": "wrangler deploy",
     "dry-run": "wrangler deploy --dry-run --outdir ../../.wrangler/ctxpack-dry"
   },
   "dependencies": {
     "@ctxpack/core": "workspace:*"
   },
   "devDependencies": {
-    "wrangler": "^4.54.0"
+    "wrangler": "4.175.0"
   }
 }

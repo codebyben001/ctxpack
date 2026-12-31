@@ -4,7 +4,7 @@ ctxpack is TypeScript, strict, formatted with Prettier, and tested with Vitest.
 
 ## Setup
 
-Node 22 or newer, pnpm 10. `pnpm install` copies the tree-sitter WASM files into `packages/core/wasm`. Those files are gitignored. Do not commit them, and do not commit `apps/worker/wrangler.deploy.jsonc`.
+Node 22 or newer, pnpm 10. `pnpm install` copies the tree-sitter WASM files into `packages/core/wasm`. Those files are gitignored. Do not commit them or either generated config (`apps/worker/wrangler.version.jsonc` or the retired `apps/worker/wrangler.deploy.jsonc`).
 
 ```bash
 pnpm install
@@ -31,7 +31,7 @@ pnpm typecheck
 
 [Conventional Commits](https://www.conventionalcommits.org/), two phrases at most. Example: `fix: keep packs inside the token budget`.
 
-CI on pull requests and on `main` runs `pnpm install --frozen-lockfile`, `pnpm check:ids`, lint, format, typecheck, test, and the Worker dry run. `check:ids` fails if `wrangler.jsonc` contains a KV `"id"` or a 32-hex string. Create namespaces with `pnpm setup:cf` instead of pasting ids into the committed config.
+CI on pull requests and on `main` runs `pnpm install --frozen-lockfile`, `pnpm check:ids`, lint, format, typecheck, test, and the Worker dry run. `check:ids` fails if `wrangler.jsonc` contains a KV `"id"` or a 32-hex string. The release-only `pnpm setup:cf` validates reviewed existing bindings; it never creates namespaces or buckets. See [the release procedure](docs/RELEASE.md).
 
 ## Design notes
 

@@ -9,5 +9,6 @@ coverage/
 !.env.example
 packages/core/wasm/*.wasm
 apps/worker/wrangler.deploy.jsonc
+apps/worker/wrangler.version.jsonc
 .DS_Store
 *.log
