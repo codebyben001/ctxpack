@@ -10,10 +10,10 @@
     "traces": { "enabled": true, "head_sampling_rate": 1 },
   },
   "routes": [{ "pattern": "ctxpack.codebyben.dev", "custom_domain": true }],
-  // Account-specific KV ids are created by scripts/setup-cloudflare.mjs, which
-  // writes apps/worker/wrangler.deploy.jsonc. Do not commit them here.
+  // Existing account-specific KV identity is checked by scripts/setup-cloudflare.mjs.
+  // It writes apps/worker/wrangler.deploy.jsonc. Do not commit the generated config.
   // No limits.cpu_ms here, so this deploys on the Workers Free plan.
-  // A Paid plan can set limits.cpu_ms to 30000 in wrangler.deploy.jsonc.
+  // Paid live-packing configuration is outside the existing-only release path.
   "vars": { "CTXPACK_LIVE_PACK": "false" },
   "kv_namespaces": [{ "binding": "CTXPACK_META" }],
   "r2_buckets": [{ "binding": "CTXPACK_BLOBS", "bucket_name": "ctxpack-blobs" }],
