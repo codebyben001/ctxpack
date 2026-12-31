@@ -117,7 +117,7 @@ function invalidateOutput(snapshot) {
     unlinkSync(outPath);
   } catch (error) {
     if (error.code !== "ENOENT")
-      throw new Error("could not invalidate the generated deploy config");
+      throw new Error("could not invalidate the generated deploy config", { cause: error });
   }
 }
 
@@ -304,6 +304,7 @@ function publishConfig(body, snapshot) {
   const tempDir = mkdtempSync(join(dirname(outPath), ".ctxpack-config-"));
   const tempIdentity = directoryIdentity(tempDir);
   const file = join(tempDir, "config.jsonc");
+  let publishFailure;
   try {
     checkTopology(snapshot);
     writeFileSync(file, body, { flag: "wx", mode: 0o600 });
@@ -314,10 +315,12 @@ function publishConfig(body, snapshot) {
     // Atomic, no clobber: never consume or overwrite a concurrent output.
     linkSync(file, outPath);
     checkTopology(snapshot);
-  } catch {
-    throw new Error("could not publish a fresh deploy config");
-  } finally {
+  } catch (error) {
+    publishFailure = new Error("could not publish a fresh deploy config", { cause: error });
+  }
+  try {
     // Refuse to clean up through a replaced directory. Never recurse into an unknown path.
+    // Cleanup runs on success or failure; retain both causes if it also fails.
     checkDirectories(snapshot);
     if (directoryIdentity(tempDir) !== tempIdentity) {
       throw new Error("temporary config directory changed; cleanup refused");
@@ -328,5 +331,15 @@ function publishConfig(body, snapshot) {
       if (error.code !== "ENOENT") throw error;
     }
     rmdirSync(tempDir);
+  } catch (error) {
+    if (publishFailure) {
+      throw new AggregateError(
+        [publishFailure, error],
+        "could not publish and safely clean up deploy config",
+        { cause: error },
+      );
+    }
+    throw error;
   }
+  if (publishFailure) throw publishFailure;
 }

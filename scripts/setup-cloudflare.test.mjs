@@ -469,8 +469,14 @@ process.exit(99);
     SETUP_TEST_SCENARIO: JSON.stringify({ kv: validKV, r2: validR2, ...scenario }),
     ...scenario.env,
   };
-  for (const key of Object.keys(env)) if (env[key] === undefined) delete env[key];
-  const result = spawnSync(process.execPath, [script], { cwd: dir, env, encoding: "utf8" });
+  const cleanEnv = Object.fromEntries(
+    Object.entries(env).filter(([, value]) => value !== undefined),
+  );
+  const result = spawnSync(process.execPath, [script], {
+    cwd: dir,
+    env: cleanEnv,
+    encoding: "utf8",
+  });
   assert.equal(result.signal, null);
   assert.ifError(result.error);
   const calls = existsSync(log) ? readFileSync(log, "utf8").trim().split("\n") : [];
