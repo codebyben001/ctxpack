@@ -76,18 +76,37 @@ export async function discoverFiles(
   const forced = forcedIgnore();
   const secrets = secretIgnore();
 
+  async function resolveAllowedPath(abs: string): Promise<string | undefined> {
+    let real: string;
+    try {
+      real = await realpath(abs);
+    } catch {
+      return undefined;
+    }
+    if (!real.startsWith(root + sep)) return undefined;
+    // A permitted alias cannot restore a denied physical target. Apply only
+    // the mandatory rules here; ordinary ignore layers still use the alias.
+    const realRel = toPosix(relative(root, real));
+    if (!isSafeRelativePath(realRel) || forced.ignores(realRel) || secrets.ignores(realRel))
+      return undefined;
+    return real;
+  }
+
   async function walk(dir: string, layers: IgnoreLayer[]): Promise<void> {
     let nextLayers = layers;
     try {
-      const ignoreText = sanitizeText(await readFile(join(dir, ".gitignore"), "utf8"));
-      const ig = compileIgnore(ignoreText);
-      if (ig) {
-        const dirRel = toPosix(relative(root, dir));
-        nextLayers = [...layers, { dir: dirRel === "" ? "" : dirRel, ig }];
-        files.push({
-          path: dirRel === "" ? ".gitignore" : `${dirRel}/.gitignore`,
-          text: ignoreText,
-        });
+      const realIgnore = await resolveAllowedPath(join(dir, ".gitignore"));
+      if (realIgnore) {
+        const ignoreText = sanitizeText(await readFile(realIgnore, "utf8"));
+        const ig = compileIgnore(ignoreText);
+        if (ig) {
+          const dirRel = toPosix(relative(root, dir));
+          nextLayers = [...layers, { dir: dirRel === "" ? "" : dirRel, ig }];
+          files.push({
+            path: dirRel === "" ? ".gitignore" : `${dirRel}/.gitignore`,
+            text: ignoreText,
+          });
+        }
       }
     } catch {
       // directory has no .gitignore
@@ -100,14 +119,8 @@ export async function discoverFiles(
       const rel = toPosix(relative(root, abs));
       if (!isSafeRelativePath(rel)) continue;
       if (isIgnored(nextLayers, secrets, rel, forced)) continue;
-      let real: string;
-      try {
-        real = await realpath(abs);
-      } catch {
-        continue;
-      }
-      if (real !== root && !real.startsWith(root + sep)) continue;
-      if (seen.has(real)) continue;
+      const real = await resolveAllowedPath(abs);
+      if (!real || seen.has(real)) continue;
       seen.add(real);
       const info = await stat(real);
       if (info.isDirectory()) {

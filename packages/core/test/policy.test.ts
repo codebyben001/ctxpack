@@ -1,4 +1,4 @@
-import { mkdtemp, mkdir, symlink, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -120,6 +120,107 @@ describe("ignore rules, budgets, and rate limits", () => {
     const packed = await packDirectory(root, { query: "run the app", budget: 2000, cache: false });
     expect(packed.rendered).toContain("run");
     expect(packed.rendered).not.toContain("TOKEN=nope");
+  });
+
+  it("keeps all forced and secret physical targets out through file and directory aliases", async () => {
+    const root = await mkdtemp(join(tmpdir(), "ctxpack-alias-"));
+    const outside = await mkdtemp(join(tmpdir(), "ctxpack-out-"));
+    try {
+      await mkdir(join(root, "safe", "nested"), { recursive: true });
+      await writeFile(join(root, "safe", "allowed.ts"), "export const allowed = 1;\n");
+      const forcedDirectories = [
+        ".git",
+        "node_modules",
+        ".ctxpack",
+        "__pycache__",
+        "target",
+        "vendor",
+      ];
+      for (const [index, name] of forcedDirectories.entries()) {
+        const hidden = join(root, "safe", "nested", name);
+        for (const kind of ["direct", "chain", "file"]) {
+          await mkdir(join(hidden, kind), { recursive: true });
+          await writeFile(join(hidden, kind, "input.ts"), "export const omittedFixture = 1;\n");
+        }
+        await symlink(join(hidden, "direct"), join(root, "safe", `alias-dir-${index}`));
+        await symlink(join(hidden, "file", "input.ts"), join(root, `alias-file-${index}.ts`));
+        await symlink(join(hidden, "chain"), join(root, "safe", `alias-intermediate-${index}`));
+        await symlink(
+          join(root, "safe", `alias-intermediate-${index}`),
+          join(root, `alias-chain-${index}`),
+        );
+      }
+      const secretFiles = [
+        ".env",
+        ".env.local",
+        "private.key",
+        "private.pem",
+        "private.p12",
+        "private.pfx",
+        "id_rsa",
+        "id_ed25519",
+        "credentials.json",
+      ];
+      for (const [index, name] of secretFiles.entries()) {
+        const hidden = join(root, "safe", name);
+        await writeFile(hidden, "export const omittedFixture = 1;\n");
+        await symlink(hidden, join(root, `alias-secret-${index}.ts`));
+      }
+      // An otherwise allowed directory alias must still check its nested children.
+      await symlink(join(root, "safe"), join(root, "alias-safe"));
+      await writeFile(join(outside, "outside.ts"), "export const omittedFixture = 1;\n");
+      await symlink(outside, join(root, "alias-outside"));
+      const files = await discoverFiles(root);
+      expect(files.map((file) => file.path)).toEqual(["alias-safe/allowed.ts"]);
+      expect(files.every((file) => !file.text.includes("omittedFixture"))).toBe(true);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+      await rm(outside, { recursive: true, force: true });
+    }
+  });
+
+  it("does not bypass containment or the denylist when reading a linked gitignore", async () => {
+    const root = await mkdtemp(join(tmpdir(), "ctxpack-ignore-alias-"));
+    const outside = await mkdtemp(join(tmpdir(), "ctxpack-out-"));
+    try {
+      await mkdir(join(root, "safe"));
+      await writeFile(join(root, "safe", "app.ts"), "export const app = 1;\n");
+      await writeFile(join(root, ".env"), "app.ts\n# omittedFixture\n");
+      await writeFile(join(outside, "rules"), "safe/app.ts\n# omittedFixture\n");
+      await symlink(join(outside, "rules"), join(root, ".gitignore"));
+      await symlink(join(root, ".env"), join(root, "safe", ".gitignore"));
+      const files = await discoverFiles(root);
+      expect(files.map((file) => file.path)).toEqual(["safe/app.ts"]);
+      expect(files.every((file) => !file.text.includes("omittedFixture"))).toBe(true);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+      await rm(outside, { recursive: true, force: true });
+    }
+  });
+
+  it("preserves permitted aliases, nested gitignore rules, and ordinary noise overrides", async () => {
+    const root = await mkdtemp(join(tmpdir(), "ctxpack-alias-allowed-"));
+    try {
+      await mkdir(join(root, "z-source", "dist"), { recursive: true });
+      await writeFile(join(root, "z-source", ".gitignore"), "skip.ts\n!dist\n!dist/kept.ts\n");
+      await writeFile(join(root, "z-source", "app.ts"), "export const app = 1;\n");
+      await writeFile(join(root, "z-source", "skip.ts"), "export const skip = 1;\n");
+      await writeFile(join(root, "z-source", "dist", "kept.ts"), "export const kept = 1;\n");
+      await writeFile(join(root, "z-source", ".env.example"), "export const example = 1;\n");
+      await symlink(join(root, "z-source", ".env.example"), join(root, "a-example.ts"));
+      await symlink(join(root, "z-source"), join(root, "b-source"));
+      await writeFile(join(root, ".gitignore"), "z-source/\n");
+      const files = await discoverFiles(root);
+      expect(files.map((file) => file.path)).toEqual([
+        ".gitignore",
+        "a-example.ts",
+        "b-source/.gitignore",
+        "b-source/app.ts",
+        "b-source/dist/kept.ts",
+      ]);
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
   });
 
   it("rate limits a key inside the current window", async () => {
