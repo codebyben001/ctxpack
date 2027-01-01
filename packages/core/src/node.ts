@@ -18,6 +18,7 @@ import { packSources } from "./pack/pack.js";
 import { HashingEmbedder } from "./rank/embed.js";
 import { initGrammars, type GrammarBytes } from "./runtime.js";
 import { isSafeRelativePath, sanitizeText } from "./text.js";
+import { estimateTokens } from "./tokens.js";
 import type { LanguageId, PackFormat, PackOutput, PackResult, SourceFile } from "./types.js";
 
 export interface DiscoverOptions {
@@ -215,6 +216,16 @@ async function readPackCache(
       typeof record.rendered !== "string" ||
       !record.result ||
       record.result.version !== PACK_VERSION
+    ) {
+      return undefined;
+    }
+    // Older packs may have been stored after an over-budget warning was
+    // appended. Recount before accepting the cached rendered document.
+    const used = estimateTokens(record.rendered);
+    if (
+      record.result.budget !== options.budget ||
+      record.result.used !== used ||
+      used > options.budget
     ) {
       return undefined;
     }

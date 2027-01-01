@@ -92,23 +92,6 @@ export async function packSources(
       skippedIgnored: prepared.skippedIgnored,
     },
   });
-  const matched = scored.some((item) => item.score > 0);
-  const emptyWarning = "No symbol fit the budget in this format.";
-  if (
-    matched &&
-    output.result.files.length === 0 &&
-    !output.result.warnings.includes(emptyWarning) &&
-    output.result.warnings.length < LIMITS.maxWarnings
-  ) {
-    output.result.warnings = [...output.result.warnings, emptyWarning];
-    output.rendered = renderPack(output.result, format);
-    for (let pass = 0; pass < 4; pass++) {
-      const next = estimateTokens(output.rendered);
-      if (next === output.result.used) break;
-      output.result.used = next;
-      output.rendered = renderPack(output.result, format);
-    }
-  }
   output.result.timings = {
     parseMs: roundMs(parseMs),
     rankMs: roundMs(rankMs),
@@ -228,7 +211,17 @@ function fitBudget(input: {
     const kept = anchors.slice(0, keep);
     const chosen = selectCandidates(kept, input.parsed, outlines);
     const truncated = keep < anchors.length || !outlines || echo < input.query.length;
-    const fitted = shrinkFullBodies(input, chosen, truncated, echo);
+    // The empty-result warning is part of the rendered budget, not an
+    // annotation to append after a fit has already succeeded.
+    const emptyWarning = "No symbol fit the budget in this format.";
+    const fitInput =
+      anchors.length > 0 &&
+      chosen.size === 0 &&
+      !input.warnings.includes(emptyWarning) &&
+      input.warnings.length < LIMITS.maxWarnings
+        ? { ...input, warnings: [...input.warnings, emptyWarning] }
+        : input;
+    const fitted = shrinkFullBodies(fitInput, chosen, truncated, echo);
     if (fitted.result.used <= input.budget) return fitted;
     if (outlines) {
       outlines = false;
