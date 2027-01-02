@@ -28,7 +28,7 @@ Keep reachable: [https://codebyben.dev/plugin](https://codebyben.dev/plugin), [h
 
 ## Scope
 
-On 2026-12-19 the hosted demo at [ctxpack.codebyben.dev](https://ctxpack.codebyben.dev) answered `GET /api/health` with `{"ok":true,"livePack":false}`. `POST /api/pack` for `sindresorhus/ky`, query `add retry to the http client`, budget `8k`, returned HTTP 200 with `sample: true` and `timing.parseMs` 0. The rendered Markdown matched the committed sample: used 7997 of 8000, 1 full symbol, 91 signatures, 18 files. `POST /api/pack` for `https://github.com/codebyben001/ctxpack` returned HTTP 403 with code `UNAVAILABLE`. The host publishes no commit or version endpoint.
+On 2026-12-19 the hosted demo at [ctxpack.codebyben.dev](https://ctxpack.codebyben.dev) answered `GET /api/health` with `{"ok":true,"livePack":false}`. `POST /api/pack` for `sindresorhus/ky`, query `add retry to the http client`, budget `8k`, returned HTTP 200 with `sample: true` and `timing.parseMs` 0. The rendered Markdown matched the then-committed sample: used 7997 of 8000, 1 full-body selection (a truncated excerpt), 91 signatures, 18 files. Those are historical deployed measurements; a full-body selection is not necessarily a complete symbol. `POST /api/pack` for `https://github.com/codebyben001/ctxpack` returned HTTP 403 with code `UNAVAILABLE`. The host publishes no commit or version endpoint. The revised checked-in sample labels the clipped body as an excerpt and uses 7999 of 8000 estimated tokens. This is a source-fixture count, not a verified deployment.
 
 `CTXPACK_LIVE_PACK` is `false` in the committed config, so this tree serves that same sample and refuses every other repository. The public page shows the ky repository, query, format and budget as text. Parsing a repository stays on the CLI, the library, and the MCP server for maintainers. Live packing on the Worker is a Paid-plan flag, documented under Deploy. An explicitly operated live configuration is separate from the public sample.
 
@@ -69,7 +69,7 @@ Requires Node 22 and pnpm 10. This section reproduces the historical fixture pac
 ```bash
 pnpm install
 pnpm build
-pnpm ctxpack -- fixtures/migration --query "resume backfill from a stale checkpoint" --budget 500 --no-cache
+pnpm --silent ctxpack -- fixtures/migration --query "resume backfill from a stale checkpoint" --budget 500 --no-cache
 ```
 
 That command packs the migration fixture. The Markdown starts:
@@ -79,17 +79,17 @@ That command packs the migration fixture. The Markdown starts:
 
 - query: resume backfill from a stale checkpoint
 - budget: 500 estimate-v1
-- used: 475
-- included: 1 full, 2 signatures, 2 files
+- used: 477
+- 0 full, 1 excerpt, 2 signatures, 2 files
 - truncated: yes
 ```
 
-The body contains the full `backfill` function and the `isStale` signature. It does not contain `invoiceTotal`.
+The body contains an excerpt of the `backfill` function and the `isStale` signature. It does not contain `invoiceTotal`.
 
 The older shop fixture still works, including the documented `--` separator:
 
 ```bash
-pnpm ctxpack -- fixtures/shop --query "add retry to the http client" --budget 400 --no-cache
+pnpm --silent ctxpack -- fixtures/shop --query "add retry to the http client" --budget 400 --no-cache
 ```
 
 That shop pack starts:
@@ -107,16 +107,16 @@ That shop pack starts:
 The body contains the full `withRetry` function and the `HttpClient` signature. It does not contain `invoiceTotal`. A stderr line reports `used 366/400 estimate-v1 tokens` and a wall-clock time that varies by machine.
 
 ```bash
-pnpm ctxpack -- . --query "add retry to http client" --budget 32k
+pnpm --silent ctxpack -- . --query "add retry to http client" --budget 32k
 ```
 
-The CLI writes the pack to stdout and a one-line summary to stderr. `--format xml` or `--format json` changes the document. `--out pack.md` writes a file. `--embed hash` adds the local hashing embedder. `--no-cache` parses every file again.
+The CLI writes the pack to stdout and a one-line summary to stderr. Use `pnpm --silent` to keep pnpm’s script banner out of the pack. `--format xml` or `--format json` changes the document. `--out pack.md` writes a file. `--embed hash` adds the local hashing embedder. `--no-cache` parses every file again.
 
 ```bash
-pnpm exec ctxpack ./src --query "where is the budget enforced" --budget 8k --format json
+pnpm --silent ctxpack -- packages/core/src --query "where is the budget enforced" --budget 8k --format json --no-cache
 ```
 
-This repository is not published to npm. The public registry name `ctxpack` belongs to another project, so do not run `npx ctxpack`. Use `pnpm ctxpack --` from a checkout. A later publish would need an available name. Do not advertise an npm or npx package the owner does not own.
+This repository is not published to npm. The public registry name `ctxpack` belongs to another project, so do not run `npx ctxpack`. Use `pnpm --silent ctxpack --` from a checkout. A later publish would need an available name. Do not advertise an npm or npx package the owner does not own.
 
 ## Existing integrations
 

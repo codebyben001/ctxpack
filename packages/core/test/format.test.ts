@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { renderPack } from "@ctxpack/core";
+import { inclusionLabels, renderPack } from "@ctxpack/core";
 import type { PackResult } from "@ctxpack/core";
 
 describe("renderers", () => {
@@ -14,6 +14,31 @@ describe("renderers", () => {
     const json = JSON.parse(renderPack(result, "json")) as PackResult;
     expect(json.files[0]?.symbols[0]?.text).toContain("<script>");
     expect(json.used).toBe(result.used);
+    expect(inclusionLabels(result)).toEqual(["1 full", "0 signatures"]);
+    expect(markdown).toContain("- included: 1 full, 0 signatures, 1 files");
+  });
+
+  it("counts complete bodies and clipped excerpts separately without changing v1 mode flags", () => {
+    const result = sample("function run() {}");
+    const symbol = result.files[0]!.symbols[0]!;
+    result.files[0]!.symbols.push(
+      { ...symbol, name: "cut", text: "function cut() {\n…", truncated: true },
+      { ...symbol, name: "cutAgain", text: "function cutAgain() {\n…", truncated: true },
+      { ...symbol, name: "related", inclusion: "signature", text: "function related() { … }" },
+    );
+    result.stats.includedFull = 3;
+    result.stats.includedSignature = 1;
+    result.truncated = true;
+    expect(inclusionLabels(result)).toEqual(["1 full", "2 excerpts", "1 signatures"]);
+    const markdown = renderPack(result, "markdown");
+    expect(markdown).toContain("- 1 full, 2 excerpts, 1 signatures, 1 files");
+    expect(markdown).toContain("### run · function · full");
+    expect(markdown).toContain("### cut · function · excerpt");
+    expect(markdown).toContain("### cutAgain · function · excerpt");
+    expect(markdown).toContain("### related · function · signature");
+    const json = JSON.parse(renderPack(result, "json")) as PackResult;
+    expect(json.files).toEqual(result.files);
+    expect(json.stats).toEqual(result.stats);
   });
 });
 

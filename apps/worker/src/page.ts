@@ -276,9 +276,15 @@ function livePlaygroundHtml(): string {
       document.getElementById("meter").style.width = ratio + "%";
       var stats = document.getElementById("stats");
       stats.replaceChildren();
+      var excerpts = summary.files.reduce(function (count, file) {
+        return count + file.symbols.filter(function (symbol) {
+          return symbol.inclusion === "full" && symbol.truncated;
+        }).length;
+      }, 0);
       [
         used + " / " + budget + " " + summary.tokenCounter,
-        summary.stats.includedFull + " full",
+        (summary.stats.includedFull - excerpts) + " full",
+        (excerpts ? excerpts + (excerpts === 1 ? " excerpt" : " excerpts") : ""),
         summary.stats.includedSignature + " signatures",
         summary.files.length + " files",
         (body.sample ? "sample" : body.cached ? "cache hit" : "fetched"),
@@ -298,7 +304,7 @@ function livePlaygroundHtml(): string {
         file.symbols.forEach(function (symbol) {
           var item = document.createElement("li");
           var title = document.createElement("span");
-          title.textContent = file.path + "  " + symbol.name + "  " + symbol.inclusion + "  " + symbol.tokens;
+          title.textContent = file.path + "  " + symbol.name + "  " + (symbol.inclusion === "full" && symbol.truncated ? "excerpt" : symbol.inclusion) + "  " + symbol.tokens;
           var detail = document.createElement("small");
           detail.textContent = symbol.reason;
           item.appendChild(title);
@@ -563,9 +569,15 @@ function samplePlaygroundHtml(): string {
       document.getElementById("meter").style.width = ratio + "%";
       var stats = document.getElementById("stats");
       stats.replaceChildren();
+      var excerpts = summary.files.reduce(function (count, file) {
+        return count + file.symbols.filter(function (symbol) {
+          return symbol.inclusion === "full" && symbol.truncated;
+        }).length;
+      }, 0);
       [
         used + " / " + budget + " " + summary.tokenCounter,
-        summary.stats.includedFull + " full",
+        (summary.stats.includedFull - excerpts) + " full",
+        (excerpts ? excerpts + (excerpts === 1 ? " excerpt" : " excerpts") : ""),
         summary.stats.includedSignature + " signatures",
         summary.files.length + " files",
         (body.sample ? "sample" : body.cached ? "cache hit" : "fetched"),
@@ -585,7 +597,7 @@ function samplePlaygroundHtml(): string {
         file.symbols.forEach(function (symbol) {
           var item = document.createElement("li");
           var title = document.createElement("span");
-          title.textContent = file.path + "  " + symbol.name + "  " + symbol.inclusion + "  " + symbol.tokens;
+          title.textContent = file.path + "  " + symbol.name + "  " + (symbol.inclusion === "full" && symbol.truncated ? "excerpt" : symbol.inclusion) + "  " + symbol.tokens;
           var detail = document.createElement("small");
           detail.textContent = symbol.reason;
           item.appendChild(title);

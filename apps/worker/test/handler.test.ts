@@ -162,7 +162,7 @@ describe("worker API", () => {
     const firstSample = sampleOutput();
     const secondSample = sampleOutput();
     expect(firstSample.rendered).toBe(secondSample.rendered);
-    expect(firstSample.result.used).toBe(7997);
+    expect(firstSample.result.used).toBe(7999);
     expect(firstSample.result.budget).toBe(8000);
     expect(firstSample.result.stats.includedFull).toBe(1);
     expect(firstSample.result.stats.includedSignature).toBe(91);
@@ -191,7 +191,7 @@ describe("worker API", () => {
     expect(body.cached).toBe(false);
     expect(body.rendered).toBe(firstSample.rendered);
     expect(body.rendered).toContain("# ctxpack");
-    expect(body.result.used).toBe(7997);
+    expect(body.result.used).toBe(7999);
     expect(body.result.used).toBeLessThanOrEqual(body.result.budget);
     expect(body.timing.parseMs).toBe(0);
     expect(inits).toBe(0);
@@ -210,7 +210,7 @@ describe("worker API", () => {
     );
     const againBody = (await again.json()) as { rendered: string; result: { used: number } };
     expect(againBody.rendered).toBe(body.rendered);
-    expect(againBody.result.used).toBe(7997);
+    expect(againBody.result.used).toBe(7999);
     expect(createHash("sha256").update(readFileSync(samplePath)).digest("hex")).toBe(before);
     const refused = await handle(
       post({ repo: "https://github.com/example/demo", query: "http client", budget: "4k" }),
@@ -270,7 +270,10 @@ describe("worker API", () => {
     expect(packed.rendered).toContain("backfill");
     expect(packed.rendered).toContain("isStale");
     expect(packed.rendered).not.toContain("invoiceTotal");
-    expect(packed.result.used).toBe(475);
+    expect(packed.rendered).toContain("0 full, 1 excerpt, 2 signatures, 2 files");
+    expect(packed.rendered).toContain("### backfill · function · excerpt");
+    expect(packed.result.used).toBe(477);
+    expect(estimateTokens(packed.rendered)).toBe(packed.result.used);
   });
 
   it("keeps different subtrees in different cache entries", async () => {

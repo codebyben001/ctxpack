@@ -1,7 +1,8 @@
-import { mkdtemp, mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import { estimateTokens } from "@ctxpack/core";
 import { main } from "../src/main.js";
 
 const originalWrite = process.stdout.write.bind(process.stdout);
@@ -90,10 +91,86 @@ describe("ctxpack CLI", () => {
       "--quiet",
     ]);
     expect(code).toBe(0);
-    expect(captured).toContain("used: 475");
+    expect(captured).toContain("used: 477");
+    expect(captured).toContain("0 full, 1 excerpt, 2 signatures, 2 files");
+    expect(captured).toContain("### backfill · function · excerpt");
     expect(captured).toContain("backfill");
     expect(captured).toContain("isStale");
     expect(captured).not.toContain("invoiceTotal");
+  });
+
+  it.each([
+    ["markdown", 80, 100],
+    ["xml", 90, 120],
+    ["json", 150, 175],
+  ] as const)(
+    "fits the empty-result warning within the %s budget or fails cleanly",
+    async (format, tight, enough) => {
+      capture();
+      const flags = [
+        "fixtures/migration",
+        "--query",
+        "resume backfill from a stale checkpoint",
+        "--format",
+        format,
+        "--no-cache",
+        "--quiet",
+      ];
+      expect(await main([...flags, "--budget", String(tight)])).toBe(2);
+      expect(captured).toBe("");
+
+      expect(await main([...flags, "--budget", String(enough)])).toBe(0);
+      expect(captured).toContain("No symbol fit the budget in this format.");
+      const counted = estimateTokens(captured);
+      const used =
+        format === "json"
+          ? (JSON.parse(captured) as { used: number }).used
+          : Number(captured.match(format === "xml" ? /used="(\d+)"/ : /- used: (\d+)/)?.[1]);
+      expect(used).toBe(counted);
+      expect(counted).toBeLessThanOrEqual(enough);
+    },
+  );
+
+  it("does not reuse a local cached pack whose rendered estimate exceeds the same budget", async () => {
+    const cacheDir = await mkdtemp(join(tmpdir(), "ctxpack-budget-cache-"));
+    try {
+      capture();
+      const flags = [
+        "fixtures/migration",
+        "--query",
+        "resume backfill from a stale checkpoint",
+        "--budget",
+        "100",
+        "--cache-dir",
+        cacheDir,
+        "--quiet",
+      ];
+      expect(await main(flags)).toBe(0);
+      const original = captured;
+      const packDir = join(cacheDir, "pack");
+      const [bucket] = await readdir(packDir);
+      if (!bucket) throw new Error("Missing cached pack bucket");
+      const [name] = await readdir(join(packDir, bucket));
+      if (!name) throw new Error("Missing cached pack");
+      const file = join(packDir, bucket, name);
+      const cached = JSON.parse(await readFile(file, "utf8")) as {
+        rendered: string;
+        result: { used: number; budget: number };
+      };
+      // A previously written result can have a correct estimate but still run
+      // over the budget, as the old empty-result warning did.
+      cached.rendered += "extra ".repeat(20);
+      cached.result.used = estimateTokens(cached.rendered);
+      expect(cached.result.used).toBeGreaterThan(cached.result.budget);
+      await writeFile(file, JSON.stringify(cached));
+
+      capture();
+      expect(await main(flags)).toBe(0);
+      expect(captured).toBe(original);
+      expect(estimateTokens(captured)).toBeLessThanOrEqual(100);
+    } finally {
+      await rm(cacheDir, { recursive: true, force: true });
+    }
   });
 
   it("warns when JSON cannot fit a matched symbol", async () => {

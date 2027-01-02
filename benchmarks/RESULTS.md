@@ -1,6 +1,6 @@
 # Benchmark results
 
-These numbers were measured by `pnpm bench` (`benchmarks/run.ts`). They are wall-clock times on one machine, not a claim about other hardware.
+These numbers were measured by `pnpm bench` (`benchmarks/run.ts`). They are wall-clock times on one machine, not a claim about other hardware. The historical Full column counts v1 body selections, including any clipped excerpts, rather than only complete symbols.
 
 ## Method
 

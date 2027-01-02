@@ -1,7 +1,7 @@
 export { gunzipCapped, stripTopDirectory, untar, type TarEntry } from "./archive/tar.js";
 export { memoryCache, type ParseCache } from "./cache/memory.js";
 export { CtxpackError, isCtxpackError, type CtxpackCode } from "./errors.js";
-export { renderPack } from "./format/render.js";
+export { inclusionLabels, renderPack } from "./format/render.js";
 export {
   downloadGithubRepo,
   isImmutableRef,
