@@ -28,7 +28,7 @@ Keep reachable: [https://codebyben.dev/plugin](https://codebyben.dev/plugin), [h
 
 ## Scope
 
-On 2026-12-19 the hosted demo at [ctxpack.codebyben.dev](https://ctxpack.codebyben.dev) answered `GET /api/health` with `{"ok":true,"livePack":false}`. `POST /api/pack` for `sindresorhus/ky`, query `add retry to the http client`, budget `8k`, returned HTTP 200 with `sample: true` and `timing.parseMs` 0. The rendered Markdown matched the committed sample: used 7997 of 8000, 1 full symbol, 91 signatures, 18 files. `POST /api/pack` for `https://github.com/codebyben001/ctxpack` returned HTTP 403 with code `UNAVAILABLE`. The host publishes no commit or version endpoint.
+On 2026-12-19 the hosted demo at [ctxpack.codebyben.dev](https://ctxpack.codebyben.dev) answered `GET /api/health` with `{"ok":true,"livePack":false}`. `POST /api/pack` for `sindresorhus/ky`, query `add retry to the http client`, budget `8k`, returned HTTP 200 with `sample: true` and `timing.parseMs` 0. The rendered Markdown matched the then-committed sample: used 7997 of 8000, 1 full-body selection (a truncated excerpt), 91 signatures, 18 files. Those are historical deployed measurements; a full-body selection is not necessarily a complete symbol. `POST /api/pack` for `https://github.com/codebyben001/ctxpack` returned HTTP 403 with code `UNAVAILABLE`. The host publishes no commit or version endpoint. The revised checked-in sample labels the clipped body as an excerpt and uses 7999 of 8000 estimated tokens. This is a source-fixture count, not a verified deployment.
 
 `CTXPACK_LIVE_PACK` is `false` in the committed config, so this tree serves that same sample and refuses every other repository. The public page shows the ky repository, query, format and budget as text. Parsing a repository stays on the CLI, the library, and the MCP server for maintainers. Live packing on the Worker is a Paid-plan flag, documented under Deploy. An explicitly operated live configuration is separate from the public sample.
 
@@ -79,12 +79,12 @@ That command packs the migration fixture. The Markdown starts:
 
 - query: resume backfill from a stale checkpoint
 - budget: 500 estimate-v1
-- used: 475
-- included: 1 full, 2 signatures, 2 files
+- used: 477
+- 0 full, 1 excerpt, 2 signatures, 2 files
 - truncated: yes
 ```
 
-The body contains the full `backfill` function and the `isStale` signature. It does not contain `invoiceTotal`.
+The body contains an excerpt of the `backfill` function and the `isStale` signature. It does not contain `invoiceTotal`.
 
 The older shop fixture still works, including the documented `--` separator:
 

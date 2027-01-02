@@ -1,6 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { isCtxpackError, parseBudget, type PackFormat } from "@ctxpack/core";
+import { inclusionLabels, isCtxpackError, parseBudget, type PackFormat } from "@ctxpack/core";
 import { packDirectory } from "@ctxpack/core/node";
 import { z } from "zod";
 
@@ -14,7 +14,7 @@ server.registerTool(
   {
     title: "Pack context",
     description:
-      "Pack a local codebase into a token budget for a coding task. Returns Markdown, XML, or JSON with full bodies for the most relevant symbols and signatures for the rest.",
+      "Pack a local codebase into a token budget for a coding task. Returns Markdown, XML, or JSON with full bodies or clipped excerpts for relevant symbols and signatures for the rest.",
     inputSchema: {
       path: z
         .string()
@@ -44,7 +44,7 @@ server.registerTool(
         format,
         embed: args.embed ?? "none",
       });
-      const summary = `used ${output.result.used}/${output.result.budget} ${output.result.tokenCounter} tokens; ${output.result.stats.includedFull} full; ${output.result.stats.includedSignature} signatures; ${output.result.files.length} files`;
+      const summary = `used ${output.result.used}/${output.result.budget} ${output.result.tokenCounter} tokens; ${inclusionLabels(output.result).join("; ")}; ${output.result.files.length} files`;
       return {
         content: [
           { type: "text", text: output.rendered },

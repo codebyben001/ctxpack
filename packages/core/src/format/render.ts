@@ -23,14 +23,30 @@ function toJson(result: PackResult): Omit<PackResult, "timings"> {
   };
 }
 
+/** Display complete bodies separately from clipped full-selection excerpts. */
+export function inclusionLabels(result: PackResult): string[] {
+  const excerpts = result.files.reduce(
+    (count, file) =>
+      count +
+      file.symbols.filter((symbol) => symbol.inclusion === "full" && symbol.truncated).length,
+    0,
+  );
+  return [
+    `${result.stats.includedFull - excerpts} full`,
+    ...(excerpts > 0 ? [`${excerpts} ${excerpts === 1 ? "excerpt" : "excerpts"}`] : []),
+    `${result.stats.includedSignature} signatures`,
+  ];
+}
+
 function renderMarkdown(result: PackResult): string {
+  const included = inclusionLabels(result);
   const lines: string[] = [
     "# ctxpack",
     "",
     `- query: ${oneLine(result.query)}`,
     `- budget: ${result.budget} ${result.tokenCounter}`,
     `- used: ${result.used}`,
-    `- included: ${result.stats.includedFull} full, ${result.stats.includedSignature} signatures, ${result.files.length} files`,
+    `- ${included.length === 2 ? "included: " : ""}${included.join(", ")}, ${result.files.length} files`,
     `- truncated: ${result.truncated ? "yes" : "no"}`,
   ];
   if (result.warnings.length > 0) {
@@ -45,7 +61,7 @@ function renderMarkdown(result: PackResult): string {
     lines.push("");
     for (const symbol of file.symbols) {
       lines.push(
-        `### ${symbol.name} · ${symbol.kind} · ${symbol.inclusion} · ${symbol.tokens} tokens · L${symbol.startLine}-L${symbol.endLine}`,
+        `### ${symbol.name} · ${symbol.kind} · ${symbol.inclusion === "full" && symbol.truncated ? "excerpt" : symbol.inclusion} · ${symbol.tokens} tokens · L${symbol.startLine}-L${symbol.endLine}`,
       );
       lines.push("");
       lines.push(oneLine(symbol.reason));

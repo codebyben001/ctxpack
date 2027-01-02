@@ -1,7 +1,7 @@
 import { createRequire } from "node:module";
 import { writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
-import { isCtxpackError, parseBudget, type PackFormat } from "@ctxpack/core";
+import { inclusionLabels, isCtxpackError, parseBudget, type PackFormat } from "@ctxpack/core";
 import { packDirectory } from "@ctxpack/core/node";
 
 const require = createRequire(import.meta.url);
@@ -107,7 +107,7 @@ export async function main(argv: string[]): Promise<number> {
     if (!values.quiet) {
       const timings = output.result.timings;
       console.error(
-        `ctxpack: used ${output.result.used}/${output.result.budget} ${output.result.tokenCounter} tokens · ${output.result.stats.includedFull} full · ${output.result.stats.includedSignature} signatures · ${output.result.files.length} files · ${timings?.totalMs ?? 0}ms`,
+        `ctxpack: used ${output.result.used}/${output.result.budget} ${output.result.tokenCounter} tokens · ${inclusionLabels(output.result).join(" · ")} · ${output.result.files.length} files · ${timings?.totalMs ?? 0}ms`,
       );
     }
     return 0;
