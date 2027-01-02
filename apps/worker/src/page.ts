@@ -482,7 +482,7 @@ function samplePlaygroundHtml(): string {
     </section>
     <section class="handoff">
       <p>For a new task, use Review or Plan on the verified install page: <a href="https://codebyben.dev/plugin">https://codebyben.dev/plugin</a>.</p>
-      <p class="note">Public marketplace commands still install v1 until a separately approved release. This page does not claim v2 is live.</p>
+      <p class="note">New installs use CodeByBen 2.0.0. Start a fresh session and check that one CodeByBen skill is enabled. If you see an older copy, save your edits before disabling it.</p>
       <p>Related local request:</p>
       <p id="local-request">Find the changed code, callers and tests for this task. List what you left out.</p>
       <p class="note">The model selects evidence. The sample counts tokens separately with estimate-v1.</p>
